@@ -119,8 +119,27 @@ class DeletedAccountPurgePersistenceTest {
                 assertThat(messages.findByChatIdAndMessageId("conversation", "batch-1").orElseThrow().getReplyTo().getText())
                         .isEqualTo("Keep this text");
                 reply.getReplyTo().setText("Late private quote");
-                ChatPrivacyService.protectReply(messages, reply);
-                assertThat(reply.getReplyTo().getText()).isEqualTo("Message unavailable");
+                var quote = ChatPrivacyService.stageReply(reply);
+                messages.save(reply);
+                ChatPrivacyService.finishReply(messages, reply, quote);
+                assertThat(messages.findByChatIdAndMessageId("conversation", "batch-0").orElseThrow().getReplyTo().getText())
+                        .isEqualTo("Message unavailable");
+
+                var retained = messages.findByChatIdAndMessageId("conversation", "batch-1").orElseThrow();
+                var retainedQuote = ChatPrivacyService.stageReply(retained);
+                messages.save(retained);
+                ChatPrivacyService.finishReply(messages, retained, retainedQuote);
+                assertThat(messages.findByChatIdAndMessageId("conversation", "batch-1").orElseThrow().getReplyTo().getText())
+                        .isEqualTo("Keep this text");
+
+                // Purge reaches the pending reference between the source check and the write.
+                quote = ChatPrivacyService.stageReply(reply);
+                messages.save(reply);
+                messages.redactReplies("conversation", List.of(quote.getId()), "Deleted user", "Message unavailable");
+                assertThat(messages.fillPendingReply("conversation", reply.getId(), quote.getId(), "expired", "Private text"))
+                        .isZero();
+                assertThat(messages.findByChatIdAndMessageId("conversation", "batch-0").orElseThrow().getReplyTo().getText())
+                        .isEqualTo("Message unavailable");
                 assertThat(messages.findByChatIdAndMessageId("conversation", "recent-message").orElseThrow().getText())
                         .isEqualTo("Keep this text");
                 resumed.purgeExpiredDeletedAccounts();
