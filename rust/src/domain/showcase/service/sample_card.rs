@@ -9,10 +9,6 @@ pub async fn query(db: &Database, page: i32, size: i32) -> Result<Page, StatusCo
     }
     let start = (page * size) as u64;
     let cards = db.collection::<Card>("sampleCards");
-    let total = cards
-        .count_documents(doc! {})
-        .await
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
     let items: Vec<_> = cards
         .find(doc! {})
         .sort(doc! {"_id":1})
@@ -23,5 +19,9 @@ pub async fn query(db: &Database, page: i32, size: i32) -> Result<Page, StatusCo
         .try_collect()
         .await
         .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+    let total =
+        myscoutee_base::common::page_total(&cards, doc! {}, start, i64::from(size), items.len())
+            .await
+            .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
     Ok(Page { items, total })
 }

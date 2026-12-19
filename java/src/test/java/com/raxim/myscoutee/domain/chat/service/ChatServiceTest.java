@@ -326,7 +326,11 @@ class ChatServiceTest {
                 .thenReturn(UpdateResult.acknowledged(1L, 1L, null));
         when(chatsRepository.save(any(Chat.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = service.queryMessagesPage("chat-1", "viewer", 15, "15");
+        var result = service.queryMessagesPage("chat-1", "viewer", 10, "15");
+
+        verify(chatMessagesRepository).findByChatIdOrderBySentAtIsoDesc(eq("chat-1"),
+                argThat(page -> page.getOffset() == 15 && page.getPageSize() == 10));
+        assertThat(result.nextCursor()).isNull();
 
         assertThat(result.read()).isNotNull();
         assertThat(result.read().messageIds()).containsExactly("m1");
@@ -393,7 +397,6 @@ class ChatServiceTest {
 
         when(selectedProfile.resolveSelectedUserId("viewer")).thenReturn("viewer");
         stubEmptyMenuCounters("viewer");
-        when(mongoTemplate.count(any(Query.class), eq(Chat.class))).thenReturn(1L);
         when(mongoTemplate.find(any(Query.class), eq(Chat.class))).thenReturn(List.of(viewerChat));
 
         assertThat(service.queryChats("viewer")).hasSize(1);
@@ -414,7 +417,6 @@ class ChatServiceTest {
 
         when(selectedProfile.resolveSelectedUserId("viewer")).thenReturn("viewer");
         stubEmptyMenuCounters("viewer");
-        when(mongoTemplate.count(any(Query.class), eq(Chat.class))).thenReturn(3L);
         when(mongoTemplate.find(any(Query.class), eq(Chat.class))).thenReturn(List.of(newChat, oldChat, midChat));
 
         var result = service.queryChatPage(
@@ -433,6 +435,8 @@ class ChatServiceTest {
         assertThat(result.items())
                 .extracting(item -> item.id())
                 .containsExactly("aa-new", "zz-old", "mm-mid");
+        assertThat(result.total()).isEqualTo(3);
+        verify(mongoTemplate, never()).count(any(Query.class), eq(Chat.class));
     }
 
     @Test

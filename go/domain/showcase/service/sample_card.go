@@ -16,11 +16,11 @@ func Query(ctx context.Context, db *mongo.Database, page, size int64) (*dto.Page
 		return nil, 400
 	}
 	cards := db.Collection("sampleCards")
-	total, err := cards.CountDocuments(ctx, bson.M{})
+	items, err := store.Find[dto.Card](ctx, cards, bson.M{}, options.Find().SetSort(bson.D{{Key: "_id", Value: 1}}).SetSkip(page*size).SetLimit(size))
 	if err != nil {
 		return nil, 503
 	}
-	items, err := store.Find[dto.Card](ctx, cards, bson.M{}, options.Find().SetSort(bson.D{{Key: "_id", Value: 1}}).SetSkip(page*size).SetLimit(size))
+	total, err := store.PageTotal(ctx, cards, bson.M{}, page*size, size, len(items))
 	if err != nil {
 		return nil, 503
 	}
