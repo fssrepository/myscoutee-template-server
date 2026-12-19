@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Tag;
@@ -173,7 +174,7 @@ class HomeUserProfileServiceTest {
         Users first = user("first"); Users second = user("second"); Users admin = user("admin-demo-ava");
         for (Users account : List.of(first, second, admin))
             account.setLocationCoordinates(new Users.LocationCoordinatesRecord(47.0, 19.0));
-        when(users.findAllByOrderByNameAscUserIdAsc()).thenReturn(List.of(first, second, admin));
+        when(users.findDemoSelectorProfiles()).thenAnswer(ignored -> Stream.of(first, second, admin));
         when(countries.resolvePartitionKey(new LocationCoordinatesDto(47.0, 19.0))).thenReturn("country");
         assertThat(service.queryDemoUserListItems(null, "member")).extracting(DemoUserListItemDto::id)
                 .containsExactly("first", "second");

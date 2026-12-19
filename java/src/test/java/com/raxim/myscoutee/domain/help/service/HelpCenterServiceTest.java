@@ -38,10 +38,11 @@ class HelpCenterServiceTest {
         var current = revision("privacy-en-v2", "privacy", "en", 2, true);
         var draft = revision("privacy-en-v3", "privacy", "en", 3, false);
         var hu = revision("privacy-hu-v2", "privacy", "hu", 2, true);
-        when(revisions.findByBaseGroupIdOrderByVersionDesc(null)).thenReturn(List.of(old, current, draft, hu));
+        when(revisions.findActiveCandidates(org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.anyList(), org.mockito.ArgumentMatchers.anyList())).thenReturn(List.of(old, current, draft, hu));
         assertThat(service.activeState("privacy", "en", "hu", null).activeRevision().id()).isEqualTo(current.getId());
         assertThat(service.activeState("privacy", null, "hu-HU,en", null).activeRevision().id()).isEqualTo(hu.getId());
-        verify(revisions, times(2)).findByBaseGroupIdOrderByVersionDesc(null);
+        verify(revisions).findActiveCandidates(null, List.of("help", "terms", "explanation"), List.of("hu"));
+        verify(revisions).findActiveCandidates(null, List.of("help", "terms", "explanation"), List.of("en"));
         verifyNoMoreInteractions(revisions);
         verifyNoInteractions(fields, consents);
     }

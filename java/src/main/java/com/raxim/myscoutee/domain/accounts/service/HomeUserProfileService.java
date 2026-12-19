@@ -560,16 +560,18 @@ public class HomeUserProfileService implements ProfileReadState {
     public List<DemoUserListItemDto> queryDemoUserListItems(Integer limit, String role) {
         String selectorRole = normalizeDemoSelectorRole(role);
         Map<LocationCoordinatesDto, Boolean> locationChecks = new HashMap<>();
-        return usersRepository.findAllByOrderByNameAscUserIdAsc().stream()
-                .filter(user -> user.getWorkspaceGroupId() == null)
-                .filter(user -> isSelectableDemoUserDocument(user, selectorRole))
-                .limit(resolveDemoUserListLimit(limit))
-                .map(user -> new DemoUserListItemDto(normalizeId(user.getId()), toLocationCoordinatesDto(user.getLocationCoordinates()),
-                        "member".equals(selectorRole) && demoLocationRequired(user, locationChecks), safeText(user.getName()),
-                        safeText(user.getCity()), safeText(user.getInitials()), resolveDemoUserAvatarUrl(user),
-                        safeText(user.getGender()), safeText(user.getStatusText()), count(user.getCompletion()),
-                        count(user.getProfileFormVersion()), safeText(user.getStatus()), safeText(user.getProfileStatus()),
-                        safeText(user.getDeletedAtIso()))).toList();
+        try (var profiles = usersRepository.findDemoSelectorProfiles()) {
+            return profiles
+                    .filter(user -> user.getWorkspaceGroupId() == null)
+                    .filter(user -> isSelectableDemoUserDocument(user, selectorRole))
+                    .limit(resolveDemoUserListLimit(limit))
+                    .map(user -> new DemoUserListItemDto(normalizeId(user.getId()), toLocationCoordinatesDto(user.getLocationCoordinates()),
+                            "member".equals(selectorRole) && demoLocationRequired(user, locationChecks), safeText(user.getName()),
+                            safeText(user.getCity()), safeText(user.getInitials()), resolveDemoUserAvatarUrl(user),
+                            safeText(user.getGender()), safeText(user.getStatusText()), count(user.getCompletion()),
+                            count(user.getProfileFormVersion()), safeText(user.getStatus()), safeText(user.getProfileStatus()),
+                            safeText(user.getDeletedAtIso()))).toList();
+        }
     }
 
     private UserByIdResponseDto buildCurrentPrivilegedPrincipalResponse() {
