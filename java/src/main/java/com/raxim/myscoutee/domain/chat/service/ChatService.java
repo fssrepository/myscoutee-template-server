@@ -643,6 +643,7 @@ public class ChatService implements com.raxim.myscoutee.domain.chat.api.ChatQuer
         List<Chat> chatDocuments = chatDocumentsForMutation(accessSnapshot, userId);
         message.setChatId(accessSnapshot.chatId());
         message.setMongoId(ChatMessage.buildMongoId(accessSnapshot.chatId(), message.getId()));
+        ChatPrivacyService.protectReply(chatMessagesRepository, message);
         message.refreshMessageSearchFields();
         if (StringUtils.hasText(message.getClientId())) {
             try { chatMessagesRepository.insert(message); }

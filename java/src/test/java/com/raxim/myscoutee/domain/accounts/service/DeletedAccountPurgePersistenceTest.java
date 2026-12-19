@@ -63,6 +63,17 @@ class DeletedAccountPurgePersistenceTest {
                 mongo.getCollection("chatMessages").insertMany(List.of(
                         message("expired-message", "expired", "Private text"),
                         message("recent-message", "recent", "Keep this text")));
+                // The quote precedes its source by two batches, with every timestamp tied.
+                var history = new java.util.ArrayList<Document>();
+                for (int i = 0; i < 205; i++) {
+                    var item = message("batch-" + i, "recent", "Keep this text");
+                    if (i == 0) item.append("replyTo", new Document("id", "expired-message")
+                            .append("sender", "expired").append("text", "Private text"));
+                    if (i == 1) item.append("replyTo", new Document("id", "recent-message")
+                            .append("sender", "recent").append("text", "Keep this text"));
+                    history.add(item);
+                }
+                mongo.getCollection("chatMessages").insertMany(history);
                 var media = mock(MediaCleanup.class);
                 doThrow(new IllegalStateException("temporary object store failure")).doNothing()
                         .when(media).deletePublicObjectOrThrow("expired-avatar.webp");
@@ -102,6 +113,14 @@ class DeletedAccountPurgePersistenceTest {
                 assertThat(chats.findByChatId("conversation").getFirst().getMemberIds()).containsExactly("recent");
                 var removed = messages.findByChatIdAndMessageId("conversation", "expired-message").orElseThrow();
                 assertThat(removed.getText()).isEmpty(); assertThat(removed.getDeletedAtIso()).isNotBlank();
+                var reply = messages.findByChatIdAndMessageId("conversation", "batch-0").orElseThrow();
+                assertThat(reply.getText()).isEqualTo("Keep this text");
+                assertThat(reply.getReplyTo().getText()).isEqualTo("Message unavailable");
+                assertThat(messages.findByChatIdAndMessageId("conversation", "batch-1").orElseThrow().getReplyTo().getText())
+                        .isEqualTo("Keep this text");
+                reply.getReplyTo().setText("Late private quote");
+                ChatPrivacyService.protectReply(messages, reply);
+                assertThat(reply.getReplyTo().getText()).isEqualTo("Message unavailable");
                 assertThat(messages.findByChatIdAndMessageId("conversation", "recent-message").orElseThrow().getText())
                         .isEqualTo("Keep this text");
                 resumed.purgeExpiredDeletedAccounts();
