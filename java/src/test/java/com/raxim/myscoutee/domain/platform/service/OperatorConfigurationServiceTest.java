@@ -146,7 +146,10 @@ class OperatorConfigurationServiceTest {
 
     @Test void demoCannotTestOrActivateLiveFirebase() {
         MongoSessionModeContext.set(MongoSessionMode.DEMO);
-        assertThat(service.test(new ConfigurationTestRequestDto(ConfigurationTestKind.FIREBASE_AUTHENTICATION)).success()).isFalse();
+        service.setMessages(new org.springframework.context.support.StaticMessageSource());
+        var result = service.test(new ConfigurationTestRequestDto(ConfigurationTestKind.FIREBASE_AUTHENTICATION));
+        assertThat(result.success()).isFalse();
+        assertThat(result.message()).isNull();
         assertThatThrownBy(service::activateFirebase).isInstanceOfSatisfying(ResponseStatusException.class,
                 error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
         verifyNoInteractions(repository, firebase);

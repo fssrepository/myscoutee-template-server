@@ -86,6 +86,7 @@ async fn main() -> Result<(), Error> {
             login.clone(),
             None,
             None,
+            labels.clone(),
         ))
         .merge(platform::controller::operator_tls::routes(
             login.clone(),
