@@ -36,10 +36,11 @@ class HomeUserProfileServiceTest {
     private HomeUserProfileService service;
 
     @BeforeEach void setup() {
+        var messages = new org.springframework.context.support.StaticMessageSource();
         var lifecycle = new AccountLifecycleService(users, actions, selected, statusWork, access, telemetry,
-                mock(com.raxim.myscoutee.domain.platform.api.JobAudience.class), Optional.of(jobs));
+                mock(com.raxim.myscoutee.domain.platform.api.JobAudience.class), Optional.of(jobs), messages);
         service = new HomeUserProfileService(selected, users, access, countries, region, lifecycle,
-                telemetry, statusWork, jobs);
+                telemetry, statusWork, jobs, messages);
     }
 
     @AfterEach void clearSecurity() { SecurityContextHolder.clearContext(); }

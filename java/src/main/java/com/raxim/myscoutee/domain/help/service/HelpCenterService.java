@@ -1,6 +1,5 @@
 package com.raxim.myscoutee.domain.help.service;
 
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -16,13 +15,12 @@ import org.springframework.web.server.ResponseStatusException;
 import com.raxim.myscoutee.domain.help.document.HelpCenterGuideField;
 import com.raxim.myscoutee.domain.help.document.HelpCenterRevision;
 import com.raxim.myscoutee.domain.help.document.HelpCenterRevision.HelpCenterSection;
-import com.raxim.myscoutee.domain.accounts.api.AccountConsents.Consent;
 import com.raxim.myscoutee.domain.help.dto.HelpCenterDtos.HelpCenterGuideFieldDto;
 import com.raxim.myscoutee.domain.help.dto.HelpCenterDtos.HelpCenterRevisionDto;
 import com.raxim.myscoutee.domain.help.dto.HelpCenterDtos.HelpCenterSectionDto;
 import com.raxim.myscoutee.domain.help.dto.HelpCenterDtos.HelpCenterStateDto;
-import com.raxim.myscoutee.domain.help.dto.HelpCenterDtos.PrivacyConsentDto;
-import com.raxim.myscoutee.domain.help.dto.HelpCenterDtos.PrivacyConsentSaveRequestDto;
+import com.raxim.myscoutee.domain.help.dto.PrivacyConsentDtos.PrivacyConsentDto;
+import com.raxim.myscoutee.domain.help.dto.PrivacyConsentDtos.PrivacyConsentSaveRequestDto;
 import com.raxim.myscoutee.domain.help.repository.HelpCenterGuideFieldsRepository;
 import com.raxim.myscoutee.domain.help.repository.HelpCenterRevisionsRepository;
 import com.raxim.myscoutee.domain.accounts.api.AccountConsents;
@@ -37,16 +35,14 @@ public class HelpCenterService implements com.raxim.myscoutee.domain.help.api.He
     private static final String DEFAULT_LANG = "en";
     private final HelpCenterRevisionsRepository revisionsRepository;
     private final HelpCenterGuideFieldsRepository guideFieldsRepository;
-    private final AccountConsents accountConsents;
-    private final ConsentAuthorization accessControlService;
+    private final PrivacyConsentService consents;
 
     public HelpCenterService(HelpCenterRevisionsRepository revisionsRepository,
             HelpCenterGuideFieldsRepository guideFieldsRepository,
             AccountConsents accountConsents, ConsentAuthorization accessControlService) {
         this.revisionsRepository = revisionsRepository;
         this.guideFieldsRepository = guideFieldsRepository;
-        this.accountConsents = accountConsents;
-        this.accessControlService = accessControlService;
+        this.consents = new PrivacyConsentService(accountConsents, accessControlService, revisionsRepository::findById);
     }
 
     public HelpCenterStateDto activeState() {
@@ -93,36 +89,11 @@ public class HelpCenterService implements com.raxim.myscoutee.domain.help.api.He
     }
 
     public PrivacyConsentDto privacyConsent(String userId, String revisionId, Integer revisionVersion) {
-        String normalizedUserId = normalize(userId);
-        String normalizedRevisionId = normalize(revisionId);
-        if (!StringUtils.hasText(normalizedUserId) || !StringUtils.hasText(normalizedRevisionId)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User and privacy revision are required.");
-        }
-        return accountConsents.forRevisionOrLatest(normalizedUserId, normalizedRevisionId)
-                .map(this::toPrivacyConsentDto)
-                .orElse(null);
+        return consents.privacyConsent(userId, revisionId, revisionVersion);
     }
 
     public PrivacyConsentDto savePrivacyConsent(PrivacyConsentSaveRequestDto request) {
-        String userId = normalize(request == null ? null : request.userId());
-        String revisionId = normalize(request == null ? null : request.revisionId());
-        if (!StringUtils.hasText(userId) || !StringUtils.hasText(revisionId)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User and privacy revision are required.");
-        }
-        if (!accessControlService.canCurrentActorSubmitPrivacyConsent(userId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Authenticated user is not allowed to submit privacy consent for this user.");
-        }
-
-        HelpCenterRevision revision = revisionsRepository.findById(revisionId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Privacy revision not found."));
-        if (!DOCUMENT_PRIVACY.equals(revisionKind(revision))) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Privacy revision not found.");
-        }
-
-        return toPrivacyConsentDto(accountConsents.record(userId, revisionId,
-                Math.max(1, revision.getVersion() == null ? 1 : revision.getVersion()),
-                normalizeOptionalConsentSectionIds(request == null ? null : request.approvedOptionalSectionIds(), revision),
-                privacyConsentSource(request == null ? null : request.source())));
+        return consents.savePrivacyConsent(request);
     }
 
     private List<HelpCenterGuideFieldDto> guideFields(String kind, String contextKey) {
@@ -235,48 +206,6 @@ public class HelpCenterService implements com.raxim.myscoutee.domain.help.api.He
             }
         }
         return normalized;
-    }
-
-    private PrivacyConsentDto toPrivacyConsentDto(Consent consent) {
-        return new PrivacyConsentDto(
-                normalize(consent.id()),
-                normalize(consent.userId()),
-                normalize(consent.revisionId()),
-                Math.max(1, consent.revisionVersion() == null ? 1 : consent.revisionVersion()),
-                consent.approvedOptionalSectionIds() == null
-                        ? List.of()
-                        : consent.approvedOptionalSectionIds().stream()
-                                .map(this::normalize)
-                                .filter(StringUtils::hasText)
-                                .distinct()
-                                .sorted()
-                                .toList(),
-                normalize(consent.acceptedAtIso()),
-                normalize(consent.updatedAtIso()),
-                privacyConsentSource(consent.source()));
-    }
-
-    private List<String> normalizeOptionalConsentSectionIds(List<String> sectionIds, HelpCenterRevision revision) {
-        Set<String> optionalSectionIds = new LinkedHashSet<>();
-        if (revision.getSections() != null) {
-            for (HelpCenterSection section : revision.getSections()) {
-                String sectionId = normalize(section == null ? null : section.getId());
-                if (StringUtils.hasText(sectionId) && section != null && Boolean.TRUE.equals(section.getOptional())) {
-                    optionalSectionIds.add(sectionId);
-                }
-            }
-        }
-        if (sectionIds == null || sectionIds.isEmpty() || optionalSectionIds.isEmpty()) {
-            return List.of();
-        }
-        Set<String> approvedIds = new LinkedHashSet<>();
-        for (String sectionId : sectionIds) {
-            String normalizedSectionId = normalize(sectionId);
-            if (optionalSectionIds.contains(normalizedSectionId)) {
-                approvedIds.add(normalizedSectionId);
-            }
-        }
-        return new ArrayList<>(approvedIds);
     }
 
     private List<HelpCenterRevision> revisionsForKind(List<HelpCenterRevision> revisions, String kind, String lang, String contextKey) {
@@ -428,7 +357,4 @@ public class HelpCenterService implements com.raxim.myscoutee.domain.help.api.He
         return value == null ? "" : value.trim();
     }
 
-    private String privacyConsentSource(String value) {
-        return "entry".equals(normalize(value)) ? "entry" : "settings";
-    }
 }

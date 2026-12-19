@@ -6,7 +6,8 @@ plugins {
 }
 
 group = 'com.raxim'
-version = System.getenv('MYSCOUTEE_VERSION') ?: '1.5.2'
+version = System.getenv('MYSCOUTEE_VERSION') ?: '1.6.0'
+bootJar { archiveClassifier = 'java' }
 
 // Reuse the canonical isolated JUnit output layout; tests never reload dev.
 def junitTasks = ['test', 'standardTest', 'embeddedTest', 'integrationTest',

@@ -26,7 +26,10 @@ import org.springframework.data.mongodb.core.mapping.Document;
                 def = "{'name': 1, 'userId': 1}",
                 collation = "{ 'locale': 'en', 'strength': 2 }")
 })
-public class Users implements com.raxim.myscoutee.domain.accounts.api.WorkspaceProfile {
+public class Users implements com.raxim.myscoutee.domain.accounts.api.WorkspaceProfile,
+        com.raxim.myscoutee.domain.accounts.api.DeletableProfile,
+        com.raxim.myscoutee.domain.accounts.api.FirebaseProfile,
+        com.raxim.myscoutee.domain.accounts.api.NotificationProfile<Users.UserDeviceRecord> {
     private IntegrationAccess integrationAccess;
     public IntegrationAccess getIntegrationAccess() { return integrationAccess; }
     public void setIntegrationAccess(IntegrationAccess value) { integrationAccess = value; }
@@ -610,7 +613,7 @@ public class Users implements com.raxim.myscoutee.domain.accounts.api.WorkspaceP
             UserChatCountersRecord chat,
             UserEventCountersRecord event,
             UserAssetCountersRecord asset,
-            UserEventFeedbackCountersRecord eventFeedback,
+            UserFeedbackCountersRecord feedbackCounts,
             Integer adminJobs,
             Integer adminMetrics,
             Integer notifications) implements com.raxim.myscoutee.domain.accounts.api.WorkspaceProfile.ActivityCounts {
@@ -629,7 +632,7 @@ public class Users implements com.raxim.myscoutee.domain.accounts.api.WorkspaceP
                 UserChatCountersRecord chat,
                 UserEventCountersRecord event,
                 UserAssetCountersRecord asset,
-                UserEventFeedbackCountersRecord eventFeedback,
+                UserFeedbackCountersRecord feedbackCounts,
                 Integer adminJobs,
                 Integer adminMetrics) {
             this(
@@ -647,14 +650,14 @@ public class Users implements com.raxim.myscoutee.domain.accounts.api.WorkspaceP
                     chat,
                     event,
                     asset,
-                    eventFeedback,
+                    feedbackCounts,
                     adminJobs,
                     adminMetrics,
                     0);
         }
     }
 
-    public record UserNotificationPreferencesRecord(Boolean muted) {
+    public record UserNotificationPreferencesRecord(Boolean muted) implements com.raxim.myscoutee.domain.accounts.api.NotificationProfile.Preferences {
     }
 
     public record UserChatCountersRecord(
@@ -740,7 +743,7 @@ public class Users implements com.raxim.myscoutee.domain.accounts.api.WorkspaceP
         }
     }
 
-    public record UserEventFeedbackCountersRecord(
+    public record UserFeedbackCountersRecord(
             Integer ownEvents,
             Integer pending,
             Integer feedbacked,

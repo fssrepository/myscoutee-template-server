@@ -64,21 +64,4 @@ public final class HelpCenterDtos {
             List<ContentLanguageDto> availableLanguages,
             List<HelpCenterGuideFieldDto> guideFields) {}
 
-    public record PrivacyConsentDto(
-            String id,
-            String userId,
-            String revisionId,
-            Integer revisionVersion,
-            List<String> approvedOptionalSectionIds,
-            String acceptedAtIso,
-            String updatedAtIso,
-            String source) {}
-
-    public record PrivacyConsentSaveRequestDto(
-            String userId,
-            String revisionId,
-            Integer revisionVersion,
-            List<String> approvedOptionalSectionIds,
-            String source) {}
-
 }

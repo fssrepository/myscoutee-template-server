@@ -11,8 +11,8 @@ public final class AccessPolicyKeys {
     public static final String CHAT_SUPPORT_MANAGE = "chat.support.manage";
     public static final String USER_PROFILE_EDIT = "user.profile.edit";
     public static final String USER_PROFILE_DELETE = "user.profile.delete";
-    public static final String USER_MEDIA_UPLOAD = "user.media.upload";
-    public static final String USER_MEDIA_IMPORT = "user.media.import";
-    public static final String MEDIA_READ = "media.read";
+    public static final String USER_MEDIA_UPLOAD = MediaPolicyKeys.USER_MEDIA_UPLOAD;
+    public static final String USER_MEDIA_IMPORT = MediaPolicyKeys.USER_MEDIA_IMPORT;
+    public static final String MEDIA_READ = MediaPolicyKeys.MEDIA_READ;
     public static final String PRIVACY_CONSENT_SUBMIT = "privacy.consent.submit";
 }

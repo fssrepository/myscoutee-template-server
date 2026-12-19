@@ -19,7 +19,7 @@ import com.raxim.myscoutee.common.config.mongo.SessionRoutingMongoDatabaseFactor
 import com.raxim.myscoutee.domain.access.api.ConsentAuthorization;
 import com.raxim.myscoutee.domain.accounts.repository.PrivacyConsentsRepository;
 import com.raxim.myscoutee.domain.help.document.HelpCenterRevision;
-import com.raxim.myscoutee.domain.help.dto.HelpCenterDtos.PrivacyConsentSaveRequestDto;
+import com.raxim.myscoutee.domain.help.dto.PrivacyConsentDtos.PrivacyConsentSaveRequestDto;
 import com.raxim.myscoutee.domain.help.repository.HelpCenterGuideFieldsRepository;
 import com.raxim.myscoutee.domain.help.repository.HelpCenterRevisionsRepository;
 import com.raxim.myscoutee.domain.help.service.HelpCenterService;

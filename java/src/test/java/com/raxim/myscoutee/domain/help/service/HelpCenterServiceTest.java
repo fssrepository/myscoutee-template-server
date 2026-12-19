@@ -13,7 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.raxim.myscoutee.domain.access.api.ConsentAuthorization;
 import com.raxim.myscoutee.domain.accounts.api.AccountConsents;
 import com.raxim.myscoutee.domain.help.document.HelpCenterRevision;
-import com.raxim.myscoutee.domain.help.dto.HelpCenterDtos.PrivacyConsentSaveRequestDto;
+import com.raxim.myscoutee.domain.help.dto.PrivacyConsentDtos.PrivacyConsentSaveRequestDto;
 import com.raxim.myscoutee.domain.help.repository.HelpCenterGuideFieldsRepository;
 import com.raxim.myscoutee.domain.help.repository.HelpCenterRevisionsRepository;
 

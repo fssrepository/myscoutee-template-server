@@ -3,6 +3,7 @@ package com.raxim.myscoutee.domain.accounts.service;
 import java.time.Instant;
 import java.util.*;
 import org.bson.types.ObjectId;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import com.raxim.myscoutee.domain.accounts.api.SelectedProfile;
 import com.raxim.myscoutee.domain.accounts.document.Users;
 import com.raxim.myscoutee.domain.accounts.repository.UsersRepository;
 import com.raxim.myscoutee.domain.accounts.dto.AuthDtos.*;
+import com.raxim.myscoutee.domain.accounts.dto.AccountLifecycleDtos.UserSubmitActionResponseDto;
 import com.raxim.myscoutee.domain.accounts.security.firebase.DevelopmentIdentityEmail;
 import com.raxim.myscoutee.domain.accounts.security.firebase.dto.FirebasePrincipal;
 import com.raxim.myscoutee.domain.access.api.AccessPermissions;
@@ -30,7 +32,7 @@ import com.raxim.myscoutee.common.dto.SharedDtos.LocationCoordinatesDto;
 @EnableConfigurationProperties(RegionSecurityProperties.class)
 public class HomeUserProfileService implements ProfileReadState {
     private static final String PROFILE_STATUS_ONBOARDING = "onboarding";
-    private static final String INELIGIBLE_REGION_MESSAGE = "Login is currently unavailable from your country or region for security reasons. Please come back later.";
+    private final AccountMessages messages;
     private final SelectedProfile selectedProfile;
     private final UsersRepository usersRepository;
     private final AccessPermissions accessControlService;
@@ -45,7 +47,8 @@ public class HomeUserProfileService implements ProfileReadState {
             AccessPermissions accessControlService, CountryDirectory countryPartitionService,
             RegionSecurityProperties regionSecurityProperties, AccountLifecycleService lifecycle,
             OperationalTelemetry adminTelemetryService, ProfileStatusWork profileStatusWork,
-            NotificationJobs notificationRuleRegistryService) {
+            NotificationJobs notificationRuleRegistryService, MessageSource messageSource) {
+        this.messages = new AccountMessages(messageSource);
         this.selectedProfile = selectedProfile; this.usersRepository = usersRepository;
         this.accessControlService = accessControlService; this.countryPartitionService = countryPartitionService;
         this.regionSecurityProperties = regionSecurityProperties; this.lifecycle = lifecycle;
@@ -143,7 +146,7 @@ public class HomeUserProfileService implements ProfileReadState {
             if (regionSecurityProperties.isEnabled() && !StringUtils.hasText(resolvedPartition)) {
                 // Discard an unsupported pending sample, not the already admitted profile load.
                 if (account.getLocationCoordinates() != null) return loadProfileExtById(requestedUserId);
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, INELIGIBLE_REGION_MESSAGE);
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, messages.regionUnavailable());
             }
             // Resolve the point once for the account and group profile, before either field update.
             String accountPartition = resolveStoredPartitionKey(resolvedPartition, account.getPartitionKey(), account);
@@ -169,7 +172,7 @@ public class HomeUserProfileService implements ProfileReadState {
                 && sameLocation(coordinates, current.getLocationCoordinates());
         if (regionSecurityProperties.isEnabled() && coordinates != null
                 && !StringUtils.hasText(resolved) && !retainsStored) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, INELIGIBLE_REGION_MESSAGE);
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, messages.regionUnavailable());
         }
         return resolveStoredPartitionKey(resolved, stored, current);
     }
@@ -188,7 +191,7 @@ public class HomeUserProfileService implements ProfileReadState {
         return new UserLocationEligibilityResponseDto(
                 StringUtils.hasText(partitionKey),
                 partitionKey,
-                StringUtils.hasText(partitionKey) ? null : INELIGIBLE_REGION_MESSAGE,
+                StringUtils.hasText(partitionKey) ? null : messages.regionUnavailable(),
                 true,
                 false);
     }
@@ -511,32 +514,6 @@ public class HomeUserProfileService implements ProfileReadState {
         };
     }
 
-    private String adminDisplayName(String email) {
-        String normalizedEmail = safeText(email);
-        if (!StringUtils.hasText(normalizedEmail)) {
-            return "Admin";
-        }
-        int atIndex = normalizedEmail.indexOf('@');
-        String localPart = atIndex > 0 ? normalizedEmail.substring(0, atIndex) : normalizedEmail;
-        String normalizedName = localPart.replaceAll("[^A-Za-z0-9]+", " ").trim();
-        return StringUtils.hasText(normalizedName) ? normalizedName : "Admin";
-    }
-
-    private String adminInitials(String name) {
-        String[] words = safeText(name).split("\\s+");
-        List<String> usableWords = java.util.Arrays.stream(words)
-                .filter(StringUtils::hasText)
-                .toList();
-        if (usableWords.isEmpty()) {
-            return "A";
-        }
-        if (usableWords.size() == 1) {
-            String word = usableWords.get(0);
-            return word.substring(0, Math.min(2, word.length())).toUpperCase();
-        }
-        return (usableWords.get(0).substring(0, 1) + usableWords.get(1).substring(0, 1)).toUpperCase();
-    }
-
     private List<String> normalizeStrings(List<String> values) {
         if (values == null || values.isEmpty()) {
             return List.of();
@@ -600,8 +577,8 @@ public class HomeUserProfileService implements ProfileReadState {
         boolean admin = isCurrentRequestAdmin(); boolean operator = isCurrentRequestOperator();
         if (authentication == null || !(authentication.getPrincipal() instanceof FirebasePrincipal principal)
                 || (!admin && !operator) || !StringUtils.hasText(principal.getUserId())) return null;
-        String name = admin ? adminDisplayName(principal.getEmail()) : "Operator";
-        return response(new UserDto(principal.getUserId(), name, "", adminInitials(name), "man", null, "", List.of(),
+        String name = admin ? ProfileStatusValues.adminDisplayName(principal.getEmail()) : "Operator";
+        return response(new UserDto(principal.getUserId(), name, "", ProfileStatusValues.adminInitials(name), "man", null, "", List.of(),
                 "public", "", "", admin, operator, buildMenuCounters(null), new UserNotificationPreferencesDto(false), 0, "", "", "lite"), admin, operator);
     }
 

@@ -50,9 +50,9 @@ import com.raxim.myscoutee.domain.platform.service.OperatorFirebaseCapabilityCli
 @Service
 public class OperatorConfigurationService implements com.raxim.myscoutee.domain.platform.api.DeploymentConfigurationManagement {
     public static final String FIREBASE_AUTHENTICATION_PURPOSE =
-            "firebase-authentication-credential";
+            DeploymentFirebaseRuntime.FIREBASE_AUTHENTICATION_PURPOSE;
     public static final String FIREBASE_MESSAGING_PURPOSE =
-            "firebase-messaging-credential";
+            DeploymentFirebaseRuntime.FIREBASE_MESSAGING_PURPOSE;
 
     private static final String DEFAULT_LOGO_WEBP = "assets/logo/heart.webp";
     private static final String DEFAULT_LOGO_PNG = "assets/logo/heart.png";

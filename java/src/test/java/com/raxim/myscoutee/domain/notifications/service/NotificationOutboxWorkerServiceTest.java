@@ -52,7 +52,7 @@ class NotificationOutboxWorkerServiceTest {
         NotificationRuleRegistryService registry =
                 org.mockito.Mockito.mock(NotificationRuleRegistryService.class);
         @SuppressWarnings("unchecked")
-        ObjectProvider<NotificationRuleRegistryService> registryProvider =
+        ObjectProvider<NotificationRuleRegistry> registryProvider =
                 org.mockito.Mockito.mock(ObjectProvider.class);
         NotificationRuleConfig rule = new NotificationRuleConfig();
         rule.setRuleKey(NotificationRuleRegistryService.RULE_NOTIFICATION_OUTBOX);
@@ -121,7 +121,7 @@ class NotificationOutboxWorkerServiceTest {
         NotificationRuleRegistryService registry =
                 org.mockito.Mockito.mock(NotificationRuleRegistryService.class);
         @SuppressWarnings("unchecked")
-        ObjectProvider<NotificationRuleRegistryService> registryProvider =
+        ObjectProvider<NotificationRuleRegistry> registryProvider =
                 org.mockito.Mockito.mock(ObjectProvider.class);
         NotificationRuleConfig rule = new NotificationRuleConfig();
         rule.setRuleKey(NotificationRuleRegistryService.RULE_NOTIFICATION_OUTBOX);
@@ -231,7 +231,7 @@ class NotificationOutboxWorkerServiceTest {
 
         var registry = org.mockito.Mockito.mock(NotificationRuleRegistryService.class);
         org.mockito.Mockito.doAnswer(call -> { com.raxim.myscoutee.domain.platform.api.JobGroupContext.run(null, call.getArgument(1, Runnable.class)); return null; }).when(registry).forEachGroup(any(String.class), any(Runnable.class));
-        @SuppressWarnings("unchecked") ObjectProvider<NotificationRuleRegistryService> provider = org.mockito.Mockito.mock(ObjectProvider.class);
+        @SuppressWarnings("unchecked") ObjectProvider<NotificationRuleRegistry> provider = org.mockito.Mockito.mock(ObjectProvider.class);
         when(provider.getIfAvailable()).thenReturn(registry);
         service.setNotificationRuleRegistryServiceProvider(provider);
         service.processDueNotifications();

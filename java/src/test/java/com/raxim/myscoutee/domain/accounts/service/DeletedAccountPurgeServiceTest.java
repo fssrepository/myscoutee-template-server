@@ -107,10 +107,24 @@ class DeletedAccountPurgeServiceTest {
     @Test void retryResumesFromStoredIntentEvenWhenExpiryScanIsEmpty() {
         when(users.findByProfileStatusAndDeletedAtIsoLessThanEqual(anyString(), anyString())).thenReturn(List.of());
         when(jobs.findByStatusIn(any())).thenReturn(List.of(job));
-        when(users.findById(user.getId())).thenReturn(Optional.of(user));
+        user.setMongoId("65afee6c4a88000000000001");
+        user.setProfileStatus("deleted");
+        user.setDeletedAtIso(Instant.now().minusSeconds(40 * 86400L).toString());
+        when(users.findByUserId(user.getUserId())).thenReturn(Optional.of(user));
         service.purgeExpiredDeletedAccounts();
         verify(users).delete(user);
         assertThat(job.getStatus()).isEqualTo(AccountPurgeJob.STATUS_COMPLETED);
+    }
+
+    @Test void retryDoesNotDeleteARestoredProfile() {
+        when(users.findByProfileStatusAndDeletedAtIsoLessThanEqual(anyString(), anyString())).thenReturn(List.of());
+        when(jobs.findByStatusIn(any())).thenReturn(List.of(job));
+        user.setProfileStatus("active");
+        user.setDeletedAtIso(null);
+        when(users.findByUserId(user.getUserId())).thenReturn(Optional.of(user));
+        service.purgeExpiredDeletedAccounts();
+        verify(users, never()).delete(any());
+        verifyNoInteractions(media, chat, mongo);
     }
 
     @Test void aUserAlreadyDeletedOnAPreviousAttemptCompletesTheStoredIntent() {

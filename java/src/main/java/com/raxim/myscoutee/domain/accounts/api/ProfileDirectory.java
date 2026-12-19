@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-public interface ProfileDirectory {
+public interface ProfileDirectory extends JobProfiles {
     Optional<? extends WorkspaceProfile> findByUserId(String userId);
     WorkspaceProfile findFirstByUserId(String id);
     List<? extends WorkspaceProfile> findByUserIdIn(Collection<String> userIds);
