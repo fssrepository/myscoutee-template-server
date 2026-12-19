@@ -560,7 +560,7 @@ public class HomeUserProfileService implements ProfileReadState {
     public List<DemoUserListItemDto> queryDemoUserListItems(Integer limit, String role) {
         String selectorRole = normalizeDemoSelectorRole(role);
         Map<LocationCoordinatesDto, Boolean> locationChecks = new HashMap<>();
-        return usersRepository.findAllByOrderByNameAscUserIdAsc().stream()
+        return usersRepository.findDemoSelectorProfiles().stream()
                 .filter(user -> user.getWorkspaceGroupId() == null)
                 .filter(user -> isSelectableDemoUserDocument(user, selectorRole))
                 .limit(resolveDemoUserListLimit(limit))

@@ -72,7 +72,11 @@ public class HelpCenterService implements com.raxim.myscoutee.domain.help.api.He
                 ? revisionsRepository.findFirstByBaseGroupIdAndDocumentTypeAndLangAndContextKeyAndActiveTrueOrderByVersionDesc(
                         null, kind, language, context).orElse(null)
                 : revisionsForKind(
-                    revisionsRepository.findByBaseGroupIdOrderByVersionDesc(null),
+                    revisionsRepository.findActiveCandidates(null,
+                            List.of(DOCUMENT_HELP, DOCUMENT_PRIVACY, DOCUMENT_TERMS, DOCUMENT_EXPLANATION).stream()
+                                    .filter(value -> !value.equals(kind)).toList(),
+                            List.of("en", "hu").stream()
+                                    .filter(value -> !value.equals(language)).toList()),
                     kind,
                     language,
                     context)

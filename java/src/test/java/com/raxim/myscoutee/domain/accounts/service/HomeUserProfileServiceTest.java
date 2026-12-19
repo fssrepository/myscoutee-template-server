@@ -173,7 +173,7 @@ class HomeUserProfileServiceTest {
         Users first = user("first"); Users second = user("second"); Users admin = user("admin-demo-ava");
         for (Users account : List.of(first, second, admin))
             account.setLocationCoordinates(new Users.LocationCoordinatesRecord(47.0, 19.0));
-        when(users.findAllByOrderByNameAscUserIdAsc()).thenReturn(List.of(first, second, admin));
+        when(users.findDemoSelectorProfiles()).thenReturn(List.of(first, second, admin));
         when(countries.resolvePartitionKey(new LocationCoordinatesDto(47.0, 19.0))).thenReturn("country");
         assertThat(service.queryDemoUserListItems(null, "member")).extracting(DemoUserListItemDto::id)
                 .containsExactly("first", "second");
