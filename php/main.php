@@ -4,7 +4,6 @@ namespace MyScoutee;
 require __DIR__ . "/../../vendor/autoload.php";
 require __DIR__ . "/../../base/common/modules.php";
 require __DIR__ . "/domain/showcase/cards.php";
-require __DIR__ . "/domain/accounts/realtime.php";
 
 scheduleJobs([
     "account-purge" => purgeAccounts(...),

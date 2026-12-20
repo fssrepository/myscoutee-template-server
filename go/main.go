@@ -23,7 +23,6 @@ import (
 	notifications "github.com/fssrepository/myscoutee-base/server/go/domain/notifications/controller"
 	jobs "github.com/fssrepository/myscoutee-base/server/go/domain/notifications/service"
 	platform "github.com/fssrepository/myscoutee-base/server/go/domain/platform/controller"
-	profile "github.com/fssrepository/myscoutee-template-server/go/domain/accounts/controller"
 	showcase "github.com/fssrepository/myscoutee-template-server/go/domain/showcase/controller"
 )
 
@@ -70,7 +69,7 @@ func accountRoutes(ctx context.Context, mux *http.ServeMux, db bootstrap.Databas
 	}
 	notifications.Register(mux, auth, false)
 	mux.HandleFunc("GET /showcase/cards", auth.Require(showcase.Cards))
-	mux.HandleFunc("POST /auth/me/realtime/long-poll", auth.Require(profile.Realtime))
+	mux.HandleFunc("POST /auth/me/realtime/long-poll", auth.Require(accounts.Realtime))
 	auth.Register(mux, nil)
 	auth.RegisterProfileWrites(mux, nil)
 	auth.RegisterLifecycle(mux, nil)

@@ -20,7 +20,7 @@ import { mail } from '../../base/domain/email/mail.mjs';
 import { emailSecrets } from '../../base/domain/platform/email-secrets.mjs';
 import { updates, checkReleases } from '../../base/domain/platform/updates.mjs';
 import { tls } from '../../base/domain/platform/tls.mjs';
-import { realtime } from './domain/accounts/realtime.mjs';
+import { realtime } from '../../base/domain/accounts/realtime.mjs';
 import { cards } from './domain/showcase/cards.mjs';
 
 import { schedule } from '../../base/domain/notifications/jobs.mjs';

@@ -2,7 +2,7 @@ import os
 
 import uvicorn
 from base.common.bootstrap import ResponseHeaders, concurrency, health, lifespan
-from base.domain.accounts import devices, editor, lifecycle, location, session
+from base.domain.accounts import devices, editor, lifecycle, location, realtime, session
 from base.domain.accounts.purge import purge
 from base.domain.accounts.warning import warnings
 from base.domain.chat import chats, messages, socket
@@ -15,7 +15,6 @@ from base.domain.media.deletion import delete_batch
 from base.domain.notifications import inbox
 from base.domain.notifications.delivery import deliver
 from base.domain.platform import configuration, email_secrets, tls, updates
-from domain.accounts import realtime
 from domain.showcase import cards
 from starlette.applications import Starlette
 from starlette.middleware import Middleware

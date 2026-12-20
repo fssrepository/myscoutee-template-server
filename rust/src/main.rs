@@ -95,7 +95,7 @@ async fn main() -> Result<(), Error> {
         .merge(domain::showcase::controller::sample_card::routes(
             login.clone(),
         ))
-        .merge(domain::accounts::controller::auth::routes(login.clone()))
+        .merge(accounts::realtime::routes(login.clone()))
         .merge(accounts::profile::routes(login.clone()))
         .merge(accounts::lifecycle::routes(
             login.clone(),
