@@ -1,13 +1,13 @@
 {
-  "platform": "platform-business",
-  "accounts": "accounts",
-  "media": "media",
-  "integrations": "integrations",
-  "help": "help",
+  "platform": "platform-defaults",
+  "accounts": "accounts-defaults",
+  "media": "media-defaults",
+  "integrations": "integrations-defaults",
+  "help": "help-defaults",
   "localization": "localization",
-  "notifications": "notifications",
-  "chat": "chat",
-  "access": "access",
-  "administration": "administration",
-  "email": "email"
+  "notifications": "notifications-defaults",
+  "chat": "chat-defaults",
+  "access": "access-defaults",
+  "administration": "administration-defaults",
+  "email": "email-defaults"
 }

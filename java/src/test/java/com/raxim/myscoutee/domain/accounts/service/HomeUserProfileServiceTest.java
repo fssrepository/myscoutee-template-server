@@ -1,5 +1,6 @@
 package com.raxim.myscoutee.domain.accounts.service;
 
+import com.raxim.myscoutee.domain.accounts.dto.AccountLifecycleDtos.UserDeleteRequestDto;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -21,7 +22,7 @@ import com.raxim.myscoutee.domain.access.config.RegionSecurityProperties;
 import com.raxim.myscoutee.domain.platform.api.CountryDirectory;
 import com.raxim.myscoutee.domain.notifications.api.NotificationJobs;
 import com.raxim.myscoutee.domain.administration.api.OperationalTelemetry;
-import com.raxim.myscoutee.common.dto.SharedDtos.LocationCoordinatesDto;
+import com.raxim.myscoutee.common.dto.LocationCoordinatesDto;
 
 @Tag("standard")
 class HomeUserProfileServiceTest {
@@ -226,10 +227,5 @@ class HomeUserProfileServiceTest {
         return new UserDto(id, name, "City", "N", "man", location, "", List.of("/avatar.webp"),
                 "public", "", "", admin, operator, null, new UserNotificationPreferencesDto(true), null, null, null, "lite");
     }
-
-
-
-
-
 
 }

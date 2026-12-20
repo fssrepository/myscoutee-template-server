@@ -98,7 +98,7 @@ class ChatServiceTest {
                 profileDirectory(), homeUserProfileService,
                 chatStreamPublisher, chatPushNotificationService, userNotificationService,
                 adminTelemetryService, adminMenuCounterService, accessControlService,
-                new ChatMapper(), new ChatMessageMapper(profileDirectory()), null, null, null);
+                new ChatMapper(), new ChatMessageMapper(profileDirectory(), java.util.Optional.empty()), null, null, null);
         org.springframework.test.util.ReflectionTestUtils.setField(service, "chatCounters",
                 new com.raxim.myscoutee.domain.accounts.service.AccountChatCounterService(mongoTemplate));
         org.springframework.test.util.ReflectionTestUtils.setField(service, "selectedProfile", selectedProfile);

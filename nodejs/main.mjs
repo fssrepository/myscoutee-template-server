@@ -27,9 +27,9 @@ import { schedule } from '../../base/domain/notifications/jobs.mjs';
 import { warnings } from '../../base/domain/accounts/warning.mjs';
 import { purge } from '../../base/domain/accounts/purge.mjs';
 import { deleteBatch } from '../../base/domain/media/deletion.mjs';
-const assembly = process.env.MYSCOUTEE_ASSEMBLY || 'monolith';
-const groups = {
-  identity: [
+await serve(async (app) => {
+  localization(app, true);
+  for (const register of [
     configuration,
     updates,
     emailSecrets,
@@ -41,26 +41,26 @@ const groups = {
     realtime,
     clients,
     cards,
-  ],
-  communication: [inbox, chats, messages, socket, devices, mail],
-  help: [documents, consents],
-  media: [assets],
-};
-await serve(async (app) => {
-  if (assembly !== 'monolith') {
-    const { delegation } = await import('../../base/domain/accounts/delegation.mjs');
-    delegation(app, assembly);
-  }
-  localization(app, assembly === 'monolith' || assembly === 'communication');
-  const modules = assembly === 'monolith' ? Object.values(groups).flat() : groups[assembly];
-  for (const register of modules) register(app);
-  const jobs = {};
-  if (['monolith', 'identity'].includes(assembly)) {
-    jobs['account-purge'] = purge;
-    jobs['notification-outbox'] = deliver;
-    jobs['integration-webhooks'] = webhooks;
-    jobs['account-deletion-warning'] = warnings;
-  }
-  if (['monolith', 'media'].includes(assembly)) jobs['media-deletion'] = deleteBatch;
-  schedule(app, jobs, checkReleases);
+    inbox,
+    chats,
+    messages,
+    socket,
+    devices,
+    mail,
+    documents,
+    consents,
+    assets,
+  ])
+    register(app);
+  schedule(
+    app,
+    {
+      'account-purge': purge,
+      'notification-outbox': deliver,
+      'integration-webhooks': webhooks,
+      'account-deletion-warning': warnings,
+      'media-deletion': deleteBatch,
+    },
+    checkReleases
+  );
 });

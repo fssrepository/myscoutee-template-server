@@ -13,7 +13,7 @@ import com.raxim.myscoutee.domain.accounts.api.AccountIdentity;
 import com.raxim.myscoutee.domain.accounts.api.WorkspaceProfile;
 import com.raxim.myscoutee.domain.integrations.controller.IntegrationRoleReadController;
 import com.raxim.myscoutee.domain.integrations.dto.IntegrationAccess.Mode;
-import com.raxim.myscoutee.domain.integrations.service.IntegrationTokenService.AuthenticatedIntegrationClient;
+import com.raxim.myscoutee.domain.integrations.service.IntegrationTokens.AuthenticatedIntegrationClient;
 
 @Tag("standard")
 class IntegrationCapabilitiesServiceTest {

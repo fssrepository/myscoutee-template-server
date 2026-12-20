@@ -24,6 +24,7 @@ import com.raxim.myscoutee.common.config.mongo.MongoSessionModeContext;
 import com.raxim.myscoutee.domain.platform.config.OperatorConfigurationProperties;
 import com.raxim.myscoutee.domain.platform.document.DeploymentConfiguration;
 import com.raxim.myscoutee.domain.platform.dto.OperatorConfigurationDtos.*;
+import com.raxim.myscoutee.domain.platform.dto.DeploymentDtos.*;
 import com.raxim.myscoutee.domain.platform.mapper.OperatorConfigurationMapper;
 import com.raxim.myscoutee.domain.platform.repository.DeploymentConfigurationRepository;
 

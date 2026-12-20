@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
+import com.raxim.myscoutee.domain.access.api.AccessPermissions;
 import com.raxim.myscoutee.domain.access.document.AccessGrant;
 import com.raxim.myscoutee.domain.access.document.AccessPolicyDefinition;
 import com.raxim.myscoutee.domain.access.repository.AccessGrantsRepository;
@@ -55,10 +56,11 @@ class AccessControlServiceTest {
                         "user.profile.edit", "user.profile.delete", "user.media.upload", "user.media.import",
                         "privacy.consent.submit", "media.read");
         when(definitions.findAll()).thenReturn(policies);
-        var conditions = new AccessPolicyConditionRegistry(List.of(new ActorMatchesSubjectCondition(),
+        List<AccessPolicyCondition<? super AccessPermissions>> conditions = List.of(
+                new ActorMatchesSubjectCondition(),
                 new NoExplicitDenyCondition(), new ActorCanAccessChatCondition(), new ActorCanManageSupportChatCondition(),
-                new ActorCanReadMediaCondition(mock(MediaPolicyFacts.class))));
-        var facts = new ChatPolicyFacts(chats, profiles, new AdministratorClassification() {});
+                new ActorCanReadMediaCondition(mock(MediaPolicyFacts.class)));
+        var facts = new ChatPolicyFacts(chats, profiles, new AdministratorClassification() {}, java.util.List.of());
         access = new AccessControlService(grants, definitions, new ConfigProperties(), conditions, facts);
         access.loadAccessControlCacheAtStartup();
         clearInvocations(grants, definitions, profiles, chats);

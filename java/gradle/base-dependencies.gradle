@@ -20,12 +20,13 @@ repositories {
 }
 
 dependencies {
+    implementation 'com.raxim.myscoutee.base:defaults-api'
     implementation platform("com.raxim.myscoutee.base:platform:${libs.versions.base.get()}")
 }
 
 // A pre-extraction build cache must not restore classes now owned by a library.
 tasks.withType(JavaCompile).configureEach {
-    inputs.property('myscouteeBaseClassOwnership', 21)
+    inputs.property('myscouteeBaseClassOwnership', 22)
 }
 
 tasks.register('verifyBaseClassOwnership') {

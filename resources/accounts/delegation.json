@@ -11,7 +11,7 @@
     "media": ["/media"]
   },
   "profileFields": {
-    "chats": {"_id": 0, "name": 1, "initials": 1, "gender": 1, "images": 1, "status": 1, "profileStatus": 1, "activities.chat": 1, "activities.chats": 1},
+    "chats": {"_id": 0, "name": 1, "initials": 1, "gender": 1, "images": 1, "status": 1, "profileStatus": 1, "hostTier": 1, "statusText": 1, "activities.chat": 1, "activities.chats": 1},
     "devices": {"_id": 0, "devices": 1},
     "notifications": {"_id": 0, "notificationPreferences": 1}
   },
