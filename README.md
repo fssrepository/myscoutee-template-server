@@ -1,5 +1,5 @@
 # myscoutee-template-server
-myscoutee-template-server java/go/rust
+Template server implementations for the MyScoutee deployment repository.
 
 The template pins this repository at `server/app`. The Java implementation
 is a standalone Gradle project under `java/`. Run `./gradlew bootJar` there
@@ -19,3 +19,21 @@ From this repository root, run the command for the desired language.
 In the deployment repository, `server/app` pins the server commit. Compose and
 release builds provide the selected Base sources as the `server-base` Docker
 build context. The deployment checkout does not contain a second Base tree.
+
+## Additional template runtimes
+
+Set `SERVER_LANGUAGE` to `python`, `nodejs`, `dotnet` or `php` in the
+parent template checkout. Run the same Compose command as for Go and Rust.
+For example, from the parent checkout run
+
+```sh
+SERVER_LANGUAGE=dotnet docker compose -f server/docker-compose.e2e.yml build server
+```
+
+Each entry point registers the template routes for the monolith or the
+selected KVM service. Template-specific handlers live under each language's
+`domain/` directory. The corresponding Base directory holds the common
+handlers and dependency manifests. The image includes the template's
+`resources/` for notification text, email layouts, update validation,
+account cleanup, chat scripts and MCP events. Deployment secrets remain
+outside the image.
